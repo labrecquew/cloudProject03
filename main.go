@@ -97,23 +97,12 @@ func runWithInput(args []string, in io.Reader, out, errOut io.Writer) error {
 		Endpoint: "https://newsapi.org/v2/everything",
 		APIKey:   os.Getenv("NEWS_API_KEY"),
 	}
-	service := &SearchService{Cache: cache, Client: client}
-	handle := func(ctx context.Context, prompt string) (SearchRequest, SearchResult, error) {
-		req, intent, err := model.interpret(ctx, prompt, now)
-		if err != nil {
-			return SearchRequest{}, SearchResult{}, err
-		}
-		if intent == "favorites" {
-			return req, SearchResult{}, fmt.Errorf("favorite selection is not available in this milestone")
-		}
-		result, err := service.Search(ctx, req)
-		return req, result, err
-	}
+	service := questionService{model, &SearchService{Cache: cache, Client: client}, now}
 	if *batch != "" {
-		return processBatch(ctx, requests, *workers, handle, out)
+		return processBatch(ctx, requests, *workers, service.search, out)
 	}
 	started := time.Now()
-	req, result, err := handle(ctx, *ask)
+	req, result, err := service.search(ctx, *ask)
 	if err != nil {
 		return err
 	}
@@ -138,6 +127,9 @@ func writeResult(out io.Writer, result SearchResult, elapsed time.Duration) erro
 	articles := result.Articles
 	fmt.Fprintf(&block, "Returned: %d | Source: %s | API calls: %d | Elapsed: %s\n", len(articles), result.Source, result.APICalls, elapsed.Round(time.Millisecond))
 	fmt.Fprintf(&block, "Snapshot through: %s\n", result.SnapshotTo.Format(time.RFC3339))
+	if result.Selection != "" {
+		fmt.Fprintf(&block, "Selection: %s\n", result.Selection)
+	}
 	if len(articles) == 0 {
 		fmt.Fprintln(&block, "No articles are available for this search. The free NewsAPI plan delays articles by 24 hours.")
 	}

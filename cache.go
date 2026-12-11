@@ -35,6 +35,7 @@ type SearchResult struct {
 	Source     string
 	APICalls   int
 	SnapshotTo time.Time
+	Selection  string
 }
 
 func openCache(path string) (*Cache, error) {
