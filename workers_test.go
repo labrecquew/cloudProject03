@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -14,30 +13,30 @@ import (
 )
 
 func TestReadBatchRejectsInvalidInput(t *testing.T) {
-	valid := `{"id":"a","user":"alice","query":"AI","days":2,"limit":5}`
+	valid := `{"id":"a","user":"alice","prompt":"AI"}`
 	for _, input := range []string{
 		"", "not JSON", "null", valid + "\n" + valid,
-		`{"id":"a","user":"alice","query":"AI","days":0,"limit":5}`,
-		`{"id":"a","user":"alice","query":"AI","days":2,"limit":5,"typo":true}`,
+		`{"id":"a","user":"alice","query":"AI","days":2,"limit":5}`,
+		`{"id":"a","user":"alice","prompt":"AI","typo":true}`,
 		valid + " {}",
 	} {
-		if _, err := readBatch(strings.NewReader(input), cacheTestNow); err == nil {
+		if _, err := readBatch(strings.NewReader(input)); err == nil {
 			t.Errorf("accepted invalid batch: %q", input)
 		}
 	}
-	if _, err := readBatch(strings.NewReader(valid+"\nnot JSON"), cacheTestNow); err == nil || !strings.Contains(err.Error(), "line 2") {
+	if _, err := readBatch(strings.NewReader(valid + "\nnot JSON")); err == nil || !strings.Contains(err.Error(), "line 2") {
 		t.Fatalf("missing line number: %v", err)
 	}
 }
 
 func TestBatchDryRunAndModeValidation(t *testing.T) {
-	input := "\ufeff" + `{"id":"a","user":"alice","query":"AI","days":2,"limit":5}` + "\r\n\r\n"
-	path := filepath.Join(t.TempDir(), "not-created.db")
+	input := "\ufeff" + `{"id":"a","user":"alice","prompt":"AI"}` + "\r\n\r\n"
+	t.Setenv("MODEL_URL", "not-a-model-url")
 	var out bytes.Buffer
-	if err := runWithInput([]string{"-batch", "-", "-dry-run", "-db", path}, strings.NewReader(input), &out, &out); err != nil {
+	if err := runWithInput([]string{"-batch", "-", "-dry-run"}, strings.NewReader(input), &out, &out); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "1 valid requests") {
+	if !strings.Contains(out.String(), "1 valid question(s)") {
 		t.Fatal(out.String())
 	}
 	// These errors are caught before database opening or API access.
@@ -74,8 +73,7 @@ func TestBatchRunsDifferentTopicsConcurrently(t *testing.T) {
 	requests := make([]BatchRequest, 0)
 	for i := 0; i < 4; i++ {
 		query := fmt.Sprintf("topic-%d", i)
-		req, _ := newSearchRequest(query, 2, 1, cacheTestNow)
-		requests = append(requests, BatchRequest{query, "user", req})
+		requests = append(requests, BatchRequest{query, "user", query})
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -83,7 +81,7 @@ func TestBatchRunsDifferentTopicsConcurrently(t *testing.T) {
 	defer release.Do(func() { close(provider.release) })
 	var out bytes.Buffer
 	done := make(chan error, 1)
-	go func() { done <- processBatch(ctx, requests, 4, &service, &out) }()
+	go func() { done <- processBatch(ctx, requests, 4, fixtureSearch(&service), &out) }()
 	// All four API calls must start before any is allowed to finish. This
 	// proves overlap without relying on a fragile elapsed-time threshold.
 	for i := 0; i < 4; i++ {
@@ -110,11 +108,10 @@ func TestBatchReturnsEveryRequestAndSharesCache(t *testing.T) {
 	service := SearchService{Cache: cache, Client: provider}
 	requests := make([]BatchRequest, 0)
 	for i := 0; i < 120; i++ {
-		req, _ := newSearchRequest(fmt.Sprintf("topic-%d", i%3), 2, 5, cacheTestNow)
-		requests = append(requests, BatchRequest{fmt.Sprintf("id-%d", i), fmt.Sprintf("user-%d", i), req})
+		requests = append(requests, BatchRequest{fmt.Sprintf("id-%d", i), fmt.Sprintf("user-%d", i), fmt.Sprintf("topic-%d", i%3)})
 	}
 	var out bytes.Buffer
-	if err := processBatch(context.Background(), requests, 8, &service, &out); err != nil {
+	if err := processBatch(context.Background(), requests, 8, fixtureSearch(&service), &out); err != nil {
 		t.Fatal(err)
 	}
 	if provider.calls.Load() != 3 || strings.Count(out.String(), "Request: ") != 120 {
@@ -129,7 +126,7 @@ func TestBatchReturnsEveryRequestAndSharesCache(t *testing.T) {
 		t.Fatal("incorrect batch summary")
 	}
 	out.Reset()
-	if err := processBatch(context.Background(), requests, 8, &service, &out); err != nil {
+	if err := processBatch(context.Background(), requests, 8, fixtureSearch(&service), &out); err != nil {
 		t.Fatal(err)
 	}
 	if provider.calls.Load() != 3 || !strings.Contains(out.String(), "API calls=0 workers=8") {
@@ -148,12 +145,10 @@ func (s *selectiveService) Search(_ context.Context, req SearchRequest) (SearchR
 }
 
 func TestBatchFailureDoesNotDiscardOtherResponses(t *testing.T) {
-	good, _ := newSearchRequest("good", 2, 5, cacheTestNow)
-	bad, _ := newSearchRequest("bad", 2, 5, cacheTestNow)
-	requests := []BatchRequest{{"a", "alice", good}, {"b", "bob", bad}, {"c", "carol", good}}
+	requests := []BatchRequest{{"a", "alice", "good"}, {"b", "bob", "bad"}, {"c", "carol", "good"}}
 	service := &selectiveService{}
 	var out bytes.Buffer
-	if err := processBatch(context.Background(), requests, 2, service, &out); err == nil {
+	if err := processBatch(context.Background(), requests, 2, fixtureSearch(service), &out); err == nil {
 		t.Fatal("expected batch error")
 	}
 	if service.calls.Load() != 3 || strings.Count(out.String(), "Request: ") != 3 || !strings.Contains(out.String(), "successful=2 failed=1 API calls=1") {
@@ -166,16 +161,28 @@ type brokenWriter struct{}
 func (brokenWriter) Write([]byte) (int, error) { return 0, errors.New("simulated output failure") }
 
 func TestBatchDrainsWorkersOnOutputError(t *testing.T) {
-	req, _ := newSearchRequest("good", 2, 5, cacheTestNow)
 	requests := make([]BatchRequest, 40)
 	for i := range requests {
-		requests[i] = BatchRequest{fmt.Sprint(i), "user", req}
+		requests[i] = BatchRequest{fmt.Sprint(i), "user", "good"}
 	}
 	service := &selectiveService{}
-	if err := processBatch(context.Background(), requests, 4, service, brokenWriter{}); err == nil {
+	if err := processBatch(context.Background(), requests, 4, fixtureSearch(service), brokenWriter{}); err == nil {
 		t.Fatal("expected output error")
 	}
 	if service.calls.Load() != 40 {
 		t.Fatal("workers were not drained")
+	}
+}
+
+func fixtureSearch(service interface {
+	Search(context.Context, SearchRequest) (SearchResult, error)
+}) batchTask {
+	return func(ctx context.Context, topic string) (SearchPlan, *SearchResult, error) {
+		req, err := newSearchRequest(topic, 2, 5, cacheTestNow)
+		if err != nil {
+			return SearchPlan{}, nil, err
+		}
+		result, err := service.Search(ctx, req)
+		return SearchPlan{SearchRequest: req, Intent: "search"}, &result, err
 	}
 }

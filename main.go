@@ -6,8 +6,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -23,38 +23,27 @@ func run(args []string, out, errOut io.Writer) error {
 }
 
 func runWithInput(args []string, in io.Reader, out, errOut io.Writer) error {
-	flags := flag.NewFlagSet("cloudProject01", flag.ContinueOnError)
+	flags := flag.NewFlagSet("cloudProject03", flag.ContinueOnError)
 	flags.SetOutput(errOut)
-	query := flags.String("query", "", "news topic (required)")
-	days := flags.Int("days", 1, "UTC calendar days, including today")
-	limit := flags.Int("limit", 20, "maximum number of articles")
-	dbPath := flags.String("db", "data/news.db", "persistent database file")
-	batch := flags.String("batch", "", "JSONL request file, or - for standard input")
-	workers := flags.Int("workers", 8, "number of concurrent batch workers")
-	dryRun := flags.Bool("dry-run", false, "validate and display the search without calling the API")
+	ask := flags.String("ask", "", "natural-language news question")
+	batch := flags.String("batch", "", "JSONL question file, or - for standard input")
+	workers := flags.Int("workers", 4, "number of concurrent batch workers (1-32)")
+	dryRun := flags.Bool("dry-run", false, "validate input without calling the model")
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return nil
 		}
-		return err
+		return fmt.Errorf("%w (use -ask or -batch for natural-language input)", err)
 	}
-	if flags.NArg() != 0 {
-		return fmt.Errorf("unexpected arguments; put a multiword topic in quotes")
+	if flags.NArg() != 0 || (*ask == "") == (*batch == "") {
+		return fmt.Errorf("provide exactly one of -ask \"question\" or -batch FILE")
 	}
-	if *workers < 1 {
-		return fmt.Errorf("workers must be a positive integer")
+	if *workers < 1 || *workers > 32 {
+		return fmt.Errorf("workers must be between 1 and 32")
 	}
+
 	var requests []BatchRequest
 	if *batch != "" {
-		conflict := false
-		flags.Visit(func(f *flag.Flag) {
-			if f.Name == "query" || f.Name == "days" || f.Name == "limit" {
-				conflict = true
-			}
-		})
-		if conflict {
-			return fmt.Errorf("batch mode reads query, days, and limit from the file; do not also specify those flags")
-		}
 		if *batch != "-" {
 			file, err := os.Open(*batch)
 			if err != nil {
@@ -64,52 +53,52 @@ func runWithInput(args []string, in io.Reader, out, errOut io.Writer) error {
 			in = file
 		}
 		var err error
-		requests, err = readBatch(in, time.Now())
+		requests, err = readBatch(in)
 		if err != nil {
 			return err
 		}
-		if *dryRun {
-			for _, request := range requests {
-				fmt.Fprintf(out, "\nRequest: %s | User: %s\n", request.ID, request.User)
-				writeRequest(out, request.Search)
-			}
-			_, err := fmt.Fprintf(out, "\nDry run: %d valid requests. No API request was made.\n", len(requests))
+	} else {
+		*ask = strings.TrimSpace(*ask)
+		if err := validatePrompt(*ask); err != nil {
 			return err
 		}
 	}
-	var req SearchRequest
-	if *batch == "" {
-		var err error
-		req, err = newSearchRequest(*query, *days, *limit, time.Now())
-		if err != nil {
-			return err
-		}
-		writeRequest(out, req)
-		if *dryRun {
-			fmt.Fprintln(out, "Dry run: inputs are valid. No API request was made.")
-			return nil
-		}
+
+	if *dryRun {
+		_, err := fmt.Fprintf(out, "Dry run: %d valid question(s). No services were contacted.\n", max(len(requests), 1))
+		return err
 	}
-	cache, err := openCache(*dbPath)
+	planner, err := newModelPlanner(os.Getenv("MODEL_URL"), os.Getenv("MODEL_ID"))
 	if err != nil {
 		return err
 	}
-	defer cache.Close()
-	client := NewsClient{
-		HTTP:     &http.Client{Timeout: 15 * time.Second},
-		Endpoint: "https://newsapi.org/v2/everything",
-		APIKey:   os.Getenv("NEWS_API_KEY"),
-	}
-	service := SearchService{Cache: cache, Client: client}
+	ctx, now := context.Background(), time.Now()
 	if *batch != "" {
-		return processBatch(context.Background(), requests, *workers, &service, out)
+		return processBatch(ctx, requests, *workers, func(ctx context.Context, prompt string) (SearchPlan, *SearchResult, error) {
+			plan, err := planner.interpret(ctx, prompt, now)
+			return plan, nil, err
+		}, out)
 	}
-	started := time.Now()
-	result, err := service.Search(context.Background(), req)
+	plan, err := planner.interpret(ctx, *ask, now)
 	if err != nil {
 		return err
 	}
-	return writeResult(out, result, time.Since(started))
+	var block bytes.Buffer
+	writePlan(&block, plan)
+	_, err = out.Write(block.Bytes())
+	return err
+}
+
+func validatePrompt(prompt string) error {
+	if prompt == "" || len(prompt) > 2000 {
+		return fmt.Errorf("prompt must contain 1 to 2000 bytes")
+	}
+	return nil
+}
+
+func writePlan(out io.Writer, plan SearchPlan) {
+	writeRequest(out, plan.SearchRequest)
+	fmt.Fprintf(out, "Intent: %s\n", plan.Intent)
 }
 
 func writeRequest(out io.Writer, req SearchRequest) {

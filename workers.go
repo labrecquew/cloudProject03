@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
@@ -15,12 +14,12 @@ import (
 type BatchRequest struct {
 	ID     string
 	User   string
-	Search SearchRequest
+	Prompt string
 }
 
 // Validate the whole input before issuing requests so a typo cannot create a
-// partially executed batch. One captured clock gives all jobs the same window.
-func readBatch(in io.Reader, now time.Time) ([]BatchRequest, error) {
+// partially executed batch.
+func readBatch(in io.Reader) ([]BatchRequest, error) {
 	scanner := bufio.NewScanner(in)
 	scanner.Buffer(make([]byte, 4096), 1<<20)
 	requests := make([]BatchRequest, 0)
@@ -36,20 +35,12 @@ func readBatch(in io.Reader, now time.Time) ([]BatchRequest, error) {
 			continue
 		}
 		var input struct {
-			ID    string `json:"id"`
-			User  string `json:"user"`
-			Query string `json:"query"`
-			Days  int    `json:"days"`
-			Limit int    `json:"limit"`
+			ID     string `json:"id"`
+			User   string `json:"user"`
+			Prompt string `json:"prompt"`
 		}
-		decoder := json.NewDecoder(strings.NewReader(text))
-		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&input); err != nil {
+		if err := decodeObject(text, &input); err != nil {
 			return nil, fmt.Errorf("batch line %d: %w", line, err)
-		}
-		var extra any
-		if err := decoder.Decode(&extra); err != io.EOF {
-			return nil, fmt.Errorf("batch line %d: expected exactly one JSON object", line)
 		}
 		input.ID, input.User = strings.TrimSpace(input.ID), strings.TrimSpace(input.User)
 		if input.ID == "" || input.User == "" {
@@ -58,12 +49,12 @@ func readBatch(in io.Reader, now time.Time) ([]BatchRequest, error) {
 		if ids[input.ID] {
 			return nil, fmt.Errorf("batch line %d: duplicate request id %q", line, input.ID)
 		}
-		search, err := newSearchRequest(input.Query, input.Days, input.Limit, now)
-		if err != nil {
+		input.Prompt = strings.TrimSpace(input.Prompt)
+		if err := validatePrompt(input.Prompt); err != nil {
 			return nil, fmt.Errorf("batch line %d: %w", line, err)
 		}
 		ids[input.ID] = true
-		requests = append(requests, BatchRequest{input.ID, input.User, search})
+		requests = append(requests, BatchRequest{input.ID, input.User, input.Prompt})
 	}
 	if err := scanner.Err(); err != nil {
 		return nil, fmt.Errorf("read batch near line %d: %w", line+1, err)
@@ -74,18 +65,17 @@ func readBatch(in io.Reader, now time.Time) ([]BatchRequest, error) {
 	return requests, nil
 }
 
-type requestSearcher interface {
-	Search(context.Context, SearchRequest) (SearchResult, error)
-}
+type batchTask func(context.Context, string) (SearchPlan, *SearchResult, error)
 
 type batchResult struct {
 	Request BatchRequest
-	Result  SearchResult
+	Plan    SearchPlan
+	Result  *SearchResult
 	Elapsed time.Duration
 	Err     error
 }
 
-func processBatch(ctx context.Context, requests []BatchRequest, workers int, service requestSearcher, out io.Writer) error {
+func processBatch(ctx context.Context, requests []BatchRequest, workers int, task batchTask, out io.Writer) error {
 	if workers < 1 {
 		return fmt.Errorf("workers must be a positive integer")
 	}
@@ -103,8 +93,8 @@ func processBatch(ctx context.Context, requests []BatchRequest, workers int, ser
 			defer group.Done()
 			for request := range jobs {
 				start := time.Now()
-				result, err := service.Search(ctx, request.Search)
-				results <- batchResult{request, result, time.Since(start), err}
+				plan, result, err := task(ctx, request.Prompt)
+				results <- batchResult{request, plan, result, time.Since(start), err}
 			}
 		}()
 	}
@@ -121,15 +111,21 @@ func processBatch(ctx context.Context, requests []BatchRequest, workers int, ser
 	// Only this goroutine writes output. Workers can finish in any order,
 	// but each complete response remains grouped with its request identity.
 	for result := range results {
-		calls += result.Result.APICalls
+		apiCalls := 0
+		if result.Result != nil {
+			apiCalls = result.Result.APICalls
+			calls += apiCalls
+		}
 		var block bytes.Buffer
 		fmt.Fprintf(&block, "\nRequest: %s | User: %s\n", result.Request.ID, result.Request.User)
-		writeRequest(&block, result.Request.Search)
+		if result.Plan.Intent != "" {
+			writePlan(&block, result.Plan)
+		}
 		if result.Err != nil {
 			failed++
-			fmt.Fprintf(&block, "Request error: %s | API calls: %d\n", result.Err, result.Result.APICalls)
-		} else {
-			writeResult(&block, result.Result, result.Elapsed)
+			fmt.Fprintf(&block, "Request error: %s | API calls: %d\n", result.Err, apiCalls)
+		} else if result.Result != nil {
+			writeResult(&block, *result.Result, result.Elapsed)
 		}
 		if _, err := out.Write(block.Bytes()); err != nil && outputErr == nil {
 			outputErr = err
