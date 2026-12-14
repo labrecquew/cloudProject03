@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -19,15 +20,17 @@ const planInstructions = `Translate the user's news question into a search plan.
 Return one JSON object with status, topic, days, limit, and intent.
 Use status "ok", copy the news topic, and use intent "search" or "favorites".
 Days count UTC calendar days including today: today = 1, last two days = 2, past week = 7.
-Use 1 day and 5 articles when omitted. Support 1-30 days and 1-20 articles.
+If the user gives only a topic, search for that topic with 1 day and 5 articles. Use these defaults for omitted values. Days must be 1-30 and limit must be 1-20.
 Use favorites intent for favorite, top, or best stories.
-For missing topics, explicit dates, unsupported ranges or unrelated requests return {"status":"clarify","topic":"","days":0,"limit":0,"intent":""}.
+For missing topics, explicit dates, unsupported ranges or unrelated requests return {"status":"clarify","topic":"","days":1,"limit":5,"intent":"search"}.
 Examples:
 "Robotics" -> {"status":"ok","topic":"robotics","days":1,"limit":5,"intent":"search"}
 "Two robotics articles from the last two days" -> {"status":"ok","topic":"robotics","days":2,"limit":2,"intent":"search"}
 "Three favorite space exploration stories today" -> {"status":"ok","topic":"space exploration","days":1,"limit":3,"intent":"favorites"}`
 
-const planSchema = `{"type":"object","properties":{"status":{"enum":["ok","clarify"]},"topic":{"type":"string"},"days":{"type":"integer"},"limit":{"type":"integer"},"intent":{"enum":["search","favorites",""]}},"required":["status","topic","days","limit","intent"],"additionalProperties":false}`
+const planSchema = `{"type":"object","properties":{"status":{"enum":["ok","clarify"]},"topic":{"type":"string"},"days":{"type":"integer","minimum":1,"maximum":30},"limit":{"type":"integer","minimum":1,"maximum":20},"intent":{"enum":["search","favorites"]}},"required":["status","topic","days","limit","intent"],"additionalProperties":false}`
+
+var explicitFavorites = regexp.MustCompile(`(?i)\b(?:your\s+(?:\w+\s+){0,3}favou?rites?|favou?rite(?:\s+\w+){0,4}\s+(?:news|articles|stories|headlines))\b`)
 
 type SearchPlan struct {
 	SearchRequest
@@ -80,7 +83,15 @@ func (p modelPlanner) interpret(ctx context.Context, prompt string, now time.Tim
 	if err != nil {
 		return SearchPlan{}, err
 	}
-	return decodePlan(answer, now)
+	plan, err := decodePlan(answer, now)
+	if err != nil {
+		return SearchPlan{}, err
+	}
+	// Preserve an explicit favorites request when the model copies a search example.
+	if explicitFavorites.MatchString(prompt) {
+		plan.Intent = "favorites"
+	}
+	return plan, nil
 }
 
 func (p modelPlanner) complete(ctx context.Context, instructions, input, schema string) (string, error) {

@@ -30,7 +30,7 @@ func TestBuildSearchPlanFromModel(t *testing.T) {
 			return
 		}
 		received <- seen
-		response := `{"status":"ok","topic":"  robotics  ","days":2,"limit":2,"intent":"favorites"}`
+		response := `{"status":"ok","topic":"  robotics  ","days":2,"limit":2,"intent":"search"}`
 		_ = json.NewEncoder(w).Encode(map[string]any{"choices": []any{
 			map[string]any{"finish_reason": "stop", "message": modelMessage{Role: "assistant", Content: response}},
 		}})

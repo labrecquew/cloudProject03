@@ -1,0 +1,76 @@
+Fixture concurrency run, Go 1.27.1 windows/amd64
+=== RUN   TestJ3ConcurrentModelRequests
+=== RUN   TestJ3ConcurrentModelRequests/workers_1
+    concurrency_test.go:162: workers=1 peak-model=1 model=6 news=6
+=== RUN   TestJ3ConcurrentModelRequests/workers_4
+    concurrency_test.go:162: workers=4 peak-model=4 model=6 news=6
+--- PASS: TestJ3ConcurrentModelRequests (0.05s)
+    --- PASS: TestJ3ConcurrentModelRequests/workers_1 (0.03s)
+    --- PASS: TestJ3ConcurrentModelRequests/workers_4 (0.02s)
+=== RUN   TestJ3RequestFailureIsolation
+    concurrency_test.go:188: a model timeout and HTTP 429 left four successful requests
+--- PASS: TestJ3RequestFailureIsolation (1.02s)
+=== RUN   TestJ3WorkerMeasurements
+    concurrency_test.go:221: trial=1 workers=1 cache=cold elapsed=328.0365ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=1 workers=1 cache=warm elapsed=155.9518ms peak=1 model=6 news=0
+    concurrency_test.go:221: trial=2 workers=1 cache=cold elapsed=361.2065ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=2 workers=1 cache=warm elapsed=154.6435ms peak=1 model=6 news=0
+    concurrency_test.go:221: trial=3 workers=1 cache=cold elapsed=322.4345ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=3 workers=1 cache=warm elapsed=158.0357ms peak=1 model=6 news=0
+    concurrency_test.go:221: trial=4 workers=1 cache=cold elapsed=330.8019ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=4 workers=1 cache=warm elapsed=156.1289ms peak=1 model=6 news=0
+    concurrency_test.go:221: trial=5 workers=1 cache=cold elapsed=332.4333ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=5 workers=1 cache=warm elapsed=158.0645ms peak=1 model=6 news=0
+    concurrency_test.go:227: workers=1 cold-median=330.8019ms cold-req/s=18.14 warm-median=156.1289ms warm-req/s=38.43
+    concurrency_test.go:221: trial=1 workers=2 cache=cold elapsed=169.75ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=1 workers=2 cache=warm elapsed=78.141ms peak=2 model=6 news=0
+    concurrency_test.go:221: trial=2 workers=2 cache=cold elapsed=168.981ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=2 workers=2 cache=warm elapsed=80.0073ms peak=2 model=6 news=0
+    concurrency_test.go:221: trial=3 workers=2 cache=cold elapsed=165.1724ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=3 workers=2 cache=warm elapsed=79.363ms peak=2 model=6 news=0
+    concurrency_test.go:221: trial=4 workers=2 cache=cold elapsed=180.9083ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=4 workers=2 cache=warm elapsed=79.462ms peak=2 model=6 news=0
+    concurrency_test.go:221: trial=5 workers=2 cache=cold elapsed=173.5724ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=5 workers=2 cache=warm elapsed=78.6052ms peak=2 model=6 news=0
+    concurrency_test.go:227: workers=2 cold-median=169.75ms cold-req/s=35.35 warm-median=79.363ms warm-req/s=75.60
+    concurrency_test.go:221: trial=1 workers=4 cache=cold elapsed=116.076ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=1 workers=4 cache=warm elapsed=52.4196ms peak=4 model=6 news=0
+    concurrency_test.go:221: trial=2 workers=4 cache=cold elapsed=117.1126ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=2 workers=4 cache=warm elapsed=51.1773ms peak=4 model=6 news=0
+    concurrency_test.go:221: trial=3 workers=4 cache=cold elapsed=120.6373ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=3 workers=4 cache=warm elapsed=52.5621ms peak=4 model=6 news=0
+    concurrency_test.go:221: trial=4 workers=4 cache=cold elapsed=110.8122ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=4 workers=4 cache=warm elapsed=51.4908ms peak=4 model=6 news=0
+    concurrency_test.go:221: trial=5 workers=4 cache=cold elapsed=113.2173ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=5 workers=4 cache=warm elapsed=52.6332ms peak=4 model=6 news=0
+    concurrency_test.go:227: workers=4 cold-median=116.076ms cold-req/s=51.69 warm-median=52.4196ms warm-req/s=114.46
+--- PASS: TestJ3WorkerMeasurements (4.79s)
+=== RUN   TestJ3LiveModelWithFixtureNews
+--- SKIP: TestJ3LiveModelWithFixtureNews (0.00s)
+
+Live model and fixture news run
+version: 1.1.1-dev (build 13145, commit efa8709c5)
+built with Clang 22.1.8 for Windows x86_64
+=== RUN   TestJ3LiveModelWithFixtureNews
+    live_model_test.go:23: model: qwen2.5-0.5b-instruct-q4_k_m
+=== RUN   TestJ3LiveModelWithFixtureNews/Give_me_two_robotics_articles_from_the_last_two_days.
+    live_model_test.go:42: topic="robotics" days=2 limit=2 intent=search
+=== RUN   TestJ3LiveModelWithFixtureNews/What_are_three_favorite_space_exploration_stories_from_today?
+    live_model_test.go:42: topic="space exploration" days=1 limit=3 intent=favorites
+=== RUN   TestJ3LiveModelWithFixtureNews/Offshore_wind
+    live_model_test.go:42: topic="offshore wind" days=1 limit=5 intent=search
+=== RUN   TestJ3LiveModelWithFixtureNews/Agriculture
+    live_model_test.go:42: topic="agriculture" days=1 limit=5 intent=search
+=== RUN   TestJ3LiveModelWithFixtureNews/Renewable_energy
+    live_model_test.go:42: topic="Renewable energy" days=1 limit=5 intent=search
+=== NAME  TestJ3LiveModelWithFixtureNews
+    live_model_test.go:91: news fixture source=API API calls=1 articles=https://example.invalid/news/arms,https://example.invalid/news/navigation
+    live_model_test.go:91: news fixture source=Database API calls=0 articles=https://example.invalid/news/arms,https://example.invalid/news/navigation
+--- PASS: TestJ3LiveModelWithFixtureNews (7.06s)
+    --- PASS: TestJ3LiveModelWithFixtureNews/Give_me_two_robotics_articles_from_the_last_two_days. (2.06s)
+    --- PASS: TestJ3LiveModelWithFixtureNews/What_are_three_favorite_space_exploration_stories_from_today? (0.84s)
+    --- PASS: TestJ3LiveModelWithFixtureNews/Offshore_wind (0.80s)
+    --- PASS: TestJ3LiveModelWithFixtureNews/Agriculture (0.67s)
+    --- PASS: TestJ3LiveModelWithFixtureNews/Renewable_energy (0.75s)
+PASS
+ok  	cloudProject01	16.778s

@@ -30,6 +30,32 @@ A favorites request fetches up to twice the requested count, with a minimum cand
 
 Two days means today and yesterday in UTC. The model instructions use one day and five articles for unspecified values. Go validates 1–30 calendar days and 1–20 articles. Use relative date windows ending today.
 
+## J3 concurrency checks
+
+```powershell
+go test -count=1 -v -run '^TestJ3(ConcurrentModelRequests|RequestFailureIsolation|WorkerMeasurements)$'
+```
+
+The overlap test holds requests at a barrier inside an HTTP model fixture until all configured workers have arrived. The six requests carry distinct user and request IDs and return distinct article URLs. The failure-isolation test makes one model call time out and another return HTTP 429. The four other requests must still complete.
+
+The timing test runs five cold/warm pairs with 1, 2, and 4 workers. Both HTTP fixtures add 25 ms per request. Each cold trial starts with a fresh database. Its warm trial repeats the same six questions. The test reports median batch time, requests per second, in-flight model requests, and NewsAPI counts. The measurements describe this fixture workload.
+
+Run `go test -race -count=1 ./...` on a Go runner with a compatible C compiler. On Windows with Docker Desktop running Linux containers, the existing Dockerfile also runs the race suite:
+
+```powershell
+docker build --no-cache --progress=plain -t cloudproject03:j3-race .
+```
+
+To exercise the real model against fixture news, start llama.cpp as above, then run:
+
+```powershell
+$env:PROJECT3_LIVE_MODEL_TEST = '1'
+go test -count=1 -timeout 2m -v -run '^TestJ3LiveModelWithFixtureNews$'
+Remove-Item Env:PROJECT3_LIVE_MODEL_TEST
+```
+
+Run a live NewsAPI cache check with your key in `NEWS_API_KEY`. Execute the same favorites question twice with the same fresh `-db` path and compare the source and API call counts. The second query should use the database while its UTC window and candidate coverage still match.
+
 ## Jenkins
 
 Create a Pipeline job using **Pipeline script from SCM**, choose **Git**, and set the repository to https://github.com/labrecquew/cloudProject03.git, the branch to `*/main`, and the script path to `Jenkinsfile`. Use a Jenkins agent with Git and Go 1.27.1. The Pipeline publishes commit statuses using the Jenkins secret-text credential `github-project3-status`.
@@ -38,6 +64,7 @@ Select **Build Now** for the first checkout. Afterward the job polls GitHub for 
 
 - [J0 original baseline](evidence/J0-baseline.md)
 - [J1 natural-language planning build](evidence/J1-build.md)
+- [J2 article retrieval and ranking build](evidence/J2-build.md)
 - [Automatic Jenkins build #2 and GitHub status verification](evidence/CI-status.md)
 
 ## Course credit
