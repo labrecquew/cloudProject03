@@ -76,29 +76,37 @@ type modelMessage struct {
 }
 
 func (p modelPlanner) interpret(ctx context.Context, prompt string, now time.Time) (SearchPlan, error) {
+	answer, err := p.complete(ctx, planInstructions, prompt, planSchema)
+	if err != nil {
+		return SearchPlan{}, err
+	}
+	return decodePlan(answer, now)
+}
+
+func (p modelPlanner) complete(ctx context.Context, instructions, input, schema string) (string, error) {
 	body, err := json.Marshal(map[string]any{
 		"model":           p.model,
-		"messages":        []modelMessage{{Role: "system", Content: planInstructions}, {Role: "user", Content: prompt}},
+		"messages":        []modelMessage{{Role: "system", Content: instructions}, {Role: "user", Content: input}},
 		"temperature":     0,
 		"max_tokens":      192,
-		"response_format": map[string]any{"type": "json_object", "schema": json.RawMessage(planSchema)},
+		"response_format": map[string]any{"type": "json_object", "schema": json.RawMessage(schema)},
 	})
 	if err != nil {
-		return SearchPlan{}, fmt.Errorf("encode model request: %w", err)
+		return "", fmt.Errorf("encode model request: %w", err)
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.endpoint, bytes.NewReader(body))
 	if err != nil {
-		return SearchPlan{}, fmt.Errorf("create model request: %w", err)
+		return "", fmt.Errorf("create model request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := p.client.Do(req)
 	if err != nil {
-		return SearchPlan{}, fmt.Errorf("call local model: %w", err)
+		return "", fmt.Errorf("call local model: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return SearchPlan{}, fmt.Errorf("local model returned HTTP %d", resp.StatusCode)
+		return "", fmt.Errorf("local model returned HTTP %d", resp.StatusCode)
 	}
 	var answer struct {
 		Choices []struct {
@@ -108,12 +116,12 @@ func (p modelPlanner) interpret(ctx context.Context, prompt string, now time.Tim
 	}
 	decoder := json.NewDecoder(io.LimitReader(resp.Body, 64<<10))
 	if err := decoder.Decode(&answer); err != nil {
-		return SearchPlan{}, fmt.Errorf("decode model response: %w", err)
+		return "", fmt.Errorf("decode model response: %w", err)
 	}
 	if len(answer.Choices) != 1 || answer.Choices[0].Finish != "stop" {
-		return SearchPlan{}, fmt.Errorf("expected one complete model answer")
+		return "", fmt.Errorf("expected one complete model answer")
 	}
-	return decodePlan(answer.Choices[0].Message.Content, now)
+	return answer.Choices[0].Message.Content, nil
 }
 
 func decodePlan(raw string, now time.Time) (SearchPlan, error) {

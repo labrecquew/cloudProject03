@@ -40,7 +40,7 @@ func TestBuildSearchPlanFromModel(t *testing.T) {
 	t.Setenv("MODEL_URL", server.URL)
 	t.Setenv("MODEL_ID", "fixture-model")
 	var out bytes.Buffer
-	if err := runWithInput([]string{"-ask", question}, strings.NewReader(""), &out, &out); err != nil {
+	if err := runWithInput([]string{"-ask", question, "-plan"}, strings.NewReader(""), &out, &out); err != nil {
 		t.Fatal(err)
 	}
 	seen := <-received

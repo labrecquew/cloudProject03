@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -27,6 +28,8 @@ func runWithInput(args []string, in io.Reader, out, errOut io.Writer) error {
 	flags.SetOutput(errOut)
 	ask := flags.String("ask", "", "natural-language news question")
 	batch := flags.String("batch", "", "JSONL question file, or - for standard input")
+	planOnly := flags.Bool("plan", false, "print search plans without calling NewsAPI")
+	dbPath := flags.String("db", "data/news.db", "path to the persistent article cache")
 	workers := flags.Int("workers", 4, "number of concurrent batch workers (1-32)")
 	dryRun := flags.Bool("dry-run", false, "validate input without calling the model")
 	if err := flags.Parse(args); err != nil {
@@ -73,20 +76,53 @@ func runWithInput(args []string, in io.Reader, out, errOut io.Writer) error {
 		return err
 	}
 	ctx, now := context.Background(), time.Now()
-	if *batch != "" {
-		return processBatch(ctx, requests, *workers, func(ctx context.Context, prompt string) (SearchPlan, *SearchResult, error) {
+	var task batchTask
+	if *planOnly {
+		task = func(ctx context.Context, prompt string) (SearchPlan, *SearchResult, error) {
 			plan, err := planner.interpret(ctx, prompt, now)
 			return plan, nil, err
-		}, out)
+		}
+	} else {
+		cache, err := openCache(*dbPath)
+		if err != nil {
+			return err
+		}
+		defer cache.Close()
+		service := questionService{
+			model: planner,
+			news: &SearchService{
+				Cache: cache,
+				Client: NewsClient{
+					Endpoint: "https://newsapi.org/v2/everything",
+					APIKey:   strings.TrimSpace(os.Getenv("NEWS_API_KEY")),
+					HTTP: &http.Client{
+						Timeout:       15 * time.Second,
+						CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+					},
+				},
+			},
+			now: now,
+		}
+		task = service.search
 	}
-	plan, err := planner.interpret(ctx, *ask, now)
+	if *batch != "" {
+		return processBatch(ctx, requests, *workers, task, out)
+	}
+	plan, result, err := task(ctx, *ask)
+	if plan.Intent != "" {
+		var block bytes.Buffer
+		writePlan(&block, plan)
+		if _, writeErr := out.Write(block.Bytes()); writeErr != nil {
+			return writeErr
+		}
+	}
 	if err != nil {
 		return err
 	}
-	var block bytes.Buffer
-	writePlan(&block, plan)
-	_, err = out.Write(block.Bytes())
-	return err
+	if result != nil {
+		return writeResult(out, *result, time.Since(now))
+	}
+	return nil
 }
 
 func validatePrompt(prompt string) error {
