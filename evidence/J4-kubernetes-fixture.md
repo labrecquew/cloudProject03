@@ -12,5 +12,5 @@ Both Jobs used the same persistent claim. The documented post-run resource comma
 - App image: sha256:ad8a1b66f860c788b09880a1aeafe71832faa9618a2f26372792e4940a958aea
 - Fixture image: sha256:e8194cd694686f4004740c8e237ef2f7ced568f5d211593c8b1394bc918e7424
 - Image archive: cloudproject03-images.tar, 6,105,088 bytes, SHA-256 4779240A5DDCEE58D59A5D8214B619BA8C59E301A667782761E9159E9803F014
-- Exact Job timestamps can be recovered from the existing Job objects.
-- Live Qwen and public NewsAPI inside Kubernetes remain to be verified.
+- Job times (UTC): news-cold 2026-12-15 14:38:58 to 14:39:02, news-warm 14:39:03 to 14:39:06.
+- See the [live verification record](J4-kubernetes-live.md) for the real Qwen and NewsAPI run.

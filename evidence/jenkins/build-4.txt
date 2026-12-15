@@ -1,0 +1,150 @@
+Started by an SCM change
+Obtained Jenkinsfile from git https://github.com/labrecquew/cloudProject03.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in [user-home]\cloudComputing\jenkins\home\workspace\cloudProject03
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir [user-home]\cloudComputing\jenkins\home\workspace\cloudProject03\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/labrecquew/cloudProject03.git # timeout=10
+Fetching upstream changes from https://github.com/labrecquew/cloudProject03.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.43.0.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/labrecquew/cloudProject03.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 82a067d824b823f035ea534585dd4803b14b8562 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 82a067d824b823f035ea534585dd4803b14b8562 # timeout=10
+Commit message: "J2: Retrieve news and rank favorites from cached candidates"
+ > git.exe rev-list --no-walk 2ad72e52293fc81b24864e20b64bb463b53f6313 # timeout=10
+[Pipeline] isUnix
+[Pipeline] bat
+12/14/2026 3:38:28 PM -05:00
+82a067d824b823f035ea534585dd4803b14b8562
+go version go1.27.1 windows/amd64
+[Pipeline] withCredentials
+Masking supported pattern matches of %PROJECT3_STATUS_TOKEN%
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+GitHub accepted Jenkins status "pending".
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test and build)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+=== RUN   TestCacheRequestSequence
+=== RUN   TestCacheRequestSequence/first
+=== RUN   TestCacheRequestSequence/repeat
+=== RUN   TestCacheRequestSequence/smaller_limit
+=== RUN   TestCacheRequestSequence/larger_limit
+=== RUN   TestCacheRequestSequence/larger_period
+=== RUN   TestCacheRequestSequence/shorter_covered_period
+=== RUN   TestCacheRequestSequence/different_topic
+=== RUN   TestCacheRequestSequence/new_UTC_day
+--- PASS: TestCacheRequestSequence (0.03s)
+    --- PASS: TestCacheRequestSequence/first (0.00s)
+    --- PASS: TestCacheRequestSequence/repeat (0.00s)
+    --- PASS: TestCacheRequestSequence/smaller_limit (0.00s)
+    --- PASS: TestCacheRequestSequence/larger_limit (0.00s)
+    --- PASS: TestCacheRequestSequence/larger_period (0.00s)
+    --- PASS: TestCacheRequestSequence/shorter_covered_period (0.00s)
+    --- PASS: TestCacheRequestSequence/different_topic (0.00s)
+    --- PASS: TestCacheRequestSequence/new_UTC_day (0.00s)
+=== RUN   TestCachePersistsAcrossReopenWithoutAPIKey
+--- PASS: TestCachePersistsAcrossReopenWithoutAPIKey (0.03s)
+=== RUN   TestShorterPeriodDoesNotAssumeCoverage
+--- PASS: TestShorterPeriodDoesNotAssumeCoverage (0.01s)
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults/available-0
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults/available-2
+--- PASS: TestCacheRemembersRequestedLimitAndEmptyResults (0.03s)
+    --- PASS: TestCacheRemembersRequestedLimitAndEmptyResults/available-0 (0.01s)
+    --- PASS: TestCacheRemembersRequestedLimitAndEmptyResults/available-2 (0.02s)
+=== RUN   TestFailedExpansionPreservesCache
+--- PASS: TestFailedExpansionPreservesCache (0.01s)
+=== RUN   TestExpansionAddsArticlesWithoutDuplicates
+--- PASS: TestExpansionAddsArticlesWithoutDuplicates (0.02s)
+=== RUN   TestConcurrentIdenticalSearchUsesOneFetch
+--- PASS: TestConcurrentIdenticalSearchUsesOneFetch (0.02s)
+=== RUN   TestSearchPaginationAndDuplicateFiltering
+--- PASS: TestSearchPaginationAndDuplicateFiltering (0.01s)
+=== RUN   TestSearchDoesNotTreatLaterPageFailureAsSuccess
+--- PASS: TestSearchDoesNotTreatLaterPageFailureAsSuccess (0.00s)
+=== RUN   TestSearchRejectsMalformedResponse
+--- PASS: TestSearchRejectsMalformedResponse (0.00s)
+=== RUN   TestBuildSearchPlanFromModel
+--- PASS: TestBuildSearchPlanFromModel (0.00s)
+=== RUN   TestPlanValidatesUTCWindowAndModelFields
+--- PASS: TestPlanValidatesUTCWindowAndModelFields (0.00s)
+=== RUN   TestCalendarDaysAcrossMonthBoundary
+--- PASS: TestCalendarDaysAcrossMonthBoundary (0.00s)
+=== RUN   TestRejectInvalidInputs
+--- PASS: TestRejectInvalidInputs (0.00s)
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse/ordinary_cold
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse/favorites_expands_pool
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse/favorites_warm
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse/ordinary_warm
+--- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse (0.03s)
+    --- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse/ordinary_cold (0.01s)
+    --- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse/favorites_expands_pool (0.00s)
+    --- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse/favorites_warm (0.00s)
+    --- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse/ordinary_warm (0.00s)
+=== RUN   TestReadBatchRejectsInvalidInput
+--- PASS: TestReadBatchRejectsInvalidInput (0.00s)
+=== RUN   TestBatchDryRunAndModeValidation
+--- PASS: TestBatchDryRunAndModeValidation (0.00s)
+=== RUN   TestBatchRunsDifferentTopicsConcurrently
+--- PASS: TestBatchRunsDifferentTopicsConcurrently (0.02s)
+=== RUN   TestBatchReturnsEveryRequestAndSharesCache
+--- PASS: TestBatchReturnsEveryRequestAndSharesCache (0.03s)
+=== RUN   TestBatchFailureDoesNotDiscardOtherResponses
+--- PASS: TestBatchFailureDoesNotDiscardOtherResponses (0.00s)
+=== RUN   TestBatchDrainsWorkersOnOutputError
+--- PASS: TestBatchDrainsWorkersOnOutputError (0.00s)
+PASS
+ok  	cloudProject01	2.603s
+?   	cloudProject01/ci/commitstatus	[no test files]
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] script
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %PROJECT3_STATUS_TOKEN%
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+GitHub accepted Jenkins status "success".
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

@@ -1,0 +1,118 @@
+Started by user Weston LaBrecque
+Obtained Jenkinsfile from git https://github.com/labrecquew/cloudProject03.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in [user-home]\cloudComputing\jenkins\home\workspace\cloudProject03
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/labrecquew/cloudProject03.git
+ > git.exe init [user-home]\cloudComputing\jenkins\home\workspace\cloudProject03 # timeout=10
+Fetching upstream changes from https://github.com/labrecquew/cloudProject03.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.43.0.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/labrecquew/cloudProject03.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe config remote.origin.url https://github.com/labrecquew/cloudProject03.git # timeout=10
+ > git.exe config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 1983526b00af153024109344bc7cf70a8cb25b81 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 1983526b00af153024109344bc7cf70a8cb25b81 # timeout=10
+Commit message: "J0: Import unchanged Project 1 source and Jenkins pipeline"
+First time build. Skipping changelog.
+[Pipeline] script
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+12/12/2026 12:04:39 PM -05:00
+1983526b00af153024109344bc7cf70a8cb25b81
+go version go1.27.1 windows/amd64
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Baseline tests and build)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+=== RUN   TestCacheRequestSequence
+=== RUN   TestCacheRequestSequence/first
+=== RUN   TestCacheRequestSequence/repeat
+=== RUN   TestCacheRequestSequence/smaller_limit
+=== RUN   TestCacheRequestSequence/larger_limit
+=== RUN   TestCacheRequestSequence/larger_period
+=== RUN   TestCacheRequestSequence/shorter_covered_period
+=== RUN   TestCacheRequestSequence/different_topic
+=== RUN   TestCacheRequestSequence/new_UTC_day
+--- PASS: TestCacheRequestSequence (0.07s)
+    --- PASS: TestCacheRequestSequence/first (0.00s)
+    --- PASS: TestCacheRequestSequence/repeat (0.00s)
+    --- PASS: TestCacheRequestSequence/smaller_limit (0.00s)
+    --- PASS: TestCacheRequestSequence/larger_limit (0.00s)
+    --- PASS: TestCacheRequestSequence/larger_period (0.01s)
+    --- PASS: TestCacheRequestSequence/shorter_covered_period (0.00s)
+    --- PASS: TestCacheRequestSequence/different_topic (0.00s)
+    --- PASS: TestCacheRequestSequence/new_UTC_day (0.00s)
+=== RUN   TestCachePersistsAcrossReopenWithoutAPIKey
+--- PASS: TestCachePersistsAcrossReopenWithoutAPIKey (0.04s)
+=== RUN   TestShorterPeriodDoesNotAssumeCoverage
+--- PASS: TestShorterPeriodDoesNotAssumeCoverage (0.03s)
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults/available-0
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults/available-2
+--- PASS: TestCacheRemembersRequestedLimitAndEmptyResults (0.06s)
+    --- PASS: TestCacheRemembersRequestedLimitAndEmptyResults/available-0 (0.03s)
+    --- PASS: TestCacheRemembersRequestedLimitAndEmptyResults/available-2 (0.03s)
+=== RUN   TestFailedExpansionPreservesCache
+--- PASS: TestFailedExpansionPreservesCache (0.02s)
+=== RUN   TestExpansionAddsArticlesWithoutDuplicates
+--- PASS: TestExpansionAddsArticlesWithoutDuplicates (0.02s)
+=== RUN   TestConcurrentIdenticalSearchUsesOneFetch
+--- PASS: TestConcurrentIdenticalSearchUsesOneFetch (0.03s)
+=== RUN   TestSearchPaginationAndDuplicateFiltering
+--- PASS: TestSearchPaginationAndDuplicateFiltering (0.02s)
+=== RUN   TestSearchDoesNotTreatLaterPageFailureAsSuccess
+--- PASS: TestSearchDoesNotTreatLaterPageFailureAsSuccess (0.00s)
+=== RUN   TestSearchRejectsMalformedResponse
+--- PASS: TestSearchRejectsMalformedResponse (0.00s)
+=== RUN   TestCalendarDaysAcrossMonthBoundary
+--- PASS: TestCalendarDaysAcrossMonthBoundary (0.00s)
+=== RUN   TestRejectInvalidInputs
+--- PASS: TestRejectInvalidInputs (0.00s)
+=== RUN   TestReadBatchRejectsInvalidInput
+--- PASS: TestReadBatchRejectsInvalidInput (0.00s)
+=== RUN   TestBatchDryRunAndModeValidation
+--- PASS: TestBatchDryRunAndModeValidation (0.01s)
+=== RUN   TestBatchRunsDifferentTopicsConcurrently
+--- PASS: TestBatchRunsDifferentTopicsConcurrently (0.03s)
+=== RUN   TestBatchReturnsEveryRequestAndSharesCache
+--- PASS: TestBatchReturnsEveryRequestAndSharesCache (0.05s)
+=== RUN   TestBatchFailureDoesNotDiscardOtherResponses
+--- PASS: TestBatchFailureDoesNotDiscardOtherResponses (0.00s)
+=== RUN   TestBatchDrainsWorkersOnOutputError
+--- PASS: TestBatchDrainsWorkersOnOutputError (0.00s)
+PASS
+ok  	cloudProject01	3.500s
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

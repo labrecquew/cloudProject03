@@ -1,0 +1,74 @@
+
+Request: fixture-4 | User: dan
+Topic: solar energy
+Days: 7 | Maximum articles: 2
+UTC range: 2026-12-09T00:00:00Z to 2026-12-15T21:17:49Z
+Intent: search
+Returned: 1 | Source: API | API calls: 1 | Elapsed: 6ms
+Snapshot through: 2026-12-15T21:17:49Z
+
+1. Fixture article about solar energy
+   Source: Fixture News | Published: 2026-12-15T20:17:49Z
+   https://example.invalid/solar-energy
+
+Request: fixture-1 | User: alice
+Topic: robotics
+Days: 7 | Maximum articles: 2
+UTC range: 2026-12-09T00:00:00Z to 2026-12-15T21:17:49Z
+Intent: favorites
+Returned: 1 | Source: API | API calls: 1 | Elapsed: 10ms
+Snapshot through: 2026-12-15T21:17:49Z
+
+1. Fixture article about robotics
+   Source: Fixture News | Published: 2026-12-15T20:17:49Z
+   https://example.invalid/robotics
+
+Request: fixture-2 | User: bob
+Topic: offshore wind
+Days: 7 | Maximum articles: 2
+UTC range: 2026-12-09T00:00:00Z to 2026-12-15T21:17:49Z
+Intent: search
+Returned: 1 | Source: API | API calls: 1 | Elapsed: 12ms
+Snapshot through: 2026-12-15T21:17:49Z
+
+1. Fixture article about offshore wind
+   Source: Fixture News | Published: 2026-12-15T20:17:49Z
+   https://example.invalid/offshore-wind
+
+Request: fixture-3 | User: carol
+Topic: space exploration
+Days: 7 | Maximum articles: 2
+UTC range: 2026-12-09T00:00:00Z to 2026-12-15T21:17:49Z
+Intent: search
+Returned: 1 | Source: API | API calls: 1 | Elapsed: 14ms
+Snapshot through: 2026-12-15T21:17:49Z
+
+1. Fixture article about space exploration
+   Source: Fixture News | Published: 2026-12-15T20:17:49Z
+   https://example.invalid/space-exploration
+
+Request: fixture-5 | User: eve
+Topic: battery storage
+Days: 7 | Maximum articles: 2
+UTC range: 2026-12-09T00:00:00Z to 2026-12-15T21:17:49Z
+Intent: search
+Returned: 1 | Source: API | API calls: 1 | Elapsed: 13ms
+Snapshot through: 2026-12-15T21:17:49Z
+
+1. Fixture article about battery storage
+   Source: Fixture News | Published: 2026-12-15T20:17:49Z
+   https://example.invalid/battery-storage
+
+Request: fixture-6 | User: frank
+Topic: rail transport
+Days: 7 | Maximum articles: 2
+UTC range: 2026-12-09T00:00:00Z to 2026-12-15T21:17:49Z
+Intent: search
+Returned: 1 | Source: API | API calls: 1 | Elapsed: 13ms
+Snapshot through: 2026-12-15T21:17:49Z
+
+1. Fixture article about rail transport
+   Source: Fixture News | Published: 2026-12-15T20:17:49Z
+   https://example.invalid/rail-transport
+
+Batch complete: requests=6 successful=6 failed=0 API calls=6 workers=4 elapsed=24ms

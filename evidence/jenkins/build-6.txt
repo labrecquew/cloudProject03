@@ -1,0 +1,200 @@
+Started by an SCM change
+Obtained Jenkinsfile from git https://github.com/labrecquew/cloudProject03.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in [user-home]\cloudComputing\jenkins\home\workspace\cloudProject03
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir [user-home]\cloudComputing\jenkins\home\workspace\cloudProject03\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/labrecquew/cloudProject03.git # timeout=10
+Fetching upstream changes from https://github.com/labrecquew/cloudProject03.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.43.0.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/labrecquew/cloudProject03.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 9fda95a877e46d99508f4514b8176d0c4671699c (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 9fda95a877e46d99508f4514b8176d0c4671699c # timeout=10
+Commit message: "Fix J4 PowerShell resource reporting and record smoke results"
+ > git.exe rev-list --no-walk ee0d7a5fa504188bc65d5bf4063aac7802653de4 # timeout=10
+[Pipeline] isUnix
+[Pipeline] bat
+12/15/2026 9:42:39 AM -05:00
+9fda95a877e46d99508f4514b8176d0c4671699c
+go version go1.27.1 windows/amd64
+[Pipeline] withCredentials
+Masking supported pattern matches of %PROJECT3_STATUS_TOKEN%
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+GitHub accepted Jenkins status "pending".
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test and build)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+=== RUN   TestCacheRequestSequence
+=== RUN   TestCacheRequestSequence/first
+=== RUN   TestCacheRequestSequence/repeat
+=== RUN   TestCacheRequestSequence/smaller_limit
+=== RUN   TestCacheRequestSequence/larger_limit
+=== RUN   TestCacheRequestSequence/larger_period
+=== RUN   TestCacheRequestSequence/shorter_covered_period
+=== RUN   TestCacheRequestSequence/different_topic
+=== RUN   TestCacheRequestSequence/new_UTC_day
+--- PASS: TestCacheRequestSequence (0.03s)
+    --- PASS: TestCacheRequestSequence/first (0.00s)
+    --- PASS: TestCacheRequestSequence/repeat (0.00s)
+    --- PASS: TestCacheRequestSequence/smaller_limit (0.00s)
+    --- PASS: TestCacheRequestSequence/larger_limit (0.00s)
+    --- PASS: TestCacheRequestSequence/larger_period (0.00s)
+    --- PASS: TestCacheRequestSequence/shorter_covered_period (0.00s)
+    --- PASS: TestCacheRequestSequence/different_topic (0.00s)
+    --- PASS: TestCacheRequestSequence/new_UTC_day (0.00s)
+=== RUN   TestCachePersistsAcrossReopenWithoutAPIKey
+--- PASS: TestCachePersistsAcrossReopenWithoutAPIKey (0.03s)
+=== RUN   TestShorterPeriodDoesNotAssumeCoverage
+--- PASS: TestShorterPeriodDoesNotAssumeCoverage (0.02s)
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults/available-0
+=== RUN   TestCacheRemembersRequestedLimitAndEmptyResults/available-2
+--- PASS: TestCacheRemembersRequestedLimitAndEmptyResults (0.04s)
+    --- PASS: TestCacheRemembersRequestedLimitAndEmptyResults/available-0 (0.02s)
+    --- PASS: TestCacheRemembersRequestedLimitAndEmptyResults/available-2 (0.02s)
+=== RUN   TestFailedExpansionPreservesCache
+--- PASS: TestFailedExpansionPreservesCache (0.02s)
+=== RUN   TestExpansionAddsArticlesWithoutDuplicates
+--- PASS: TestExpansionAddsArticlesWithoutDuplicates (0.02s)
+=== RUN   TestConcurrentIdenticalSearchUsesOneFetch
+--- PASS: TestConcurrentIdenticalSearchUsesOneFetch (0.01s)
+=== RUN   TestJ3ConcurrentModelRequests
+=== RUN   TestJ3ConcurrentModelRequests/workers_1
+    concurrency_test.go:162: workers=1 peak-model=1 model=6 news=6
+=== RUN   TestJ3ConcurrentModelRequests/workers_4
+    concurrency_test.go:162: workers=4 peak-model=4 model=6 news=6
+--- PASS: TestJ3ConcurrentModelRequests (0.07s)
+    --- PASS: TestJ3ConcurrentModelRequests/workers_1 (0.04s)
+    --- PASS: TestJ3ConcurrentModelRequests/workers_4 (0.03s)
+=== RUN   TestJ3RequestFailureIsolation
+    concurrency_test.go:188: a model timeout and HTTP 429 left four successful requests
+--- PASS: TestJ3RequestFailureIsolation (1.03s)
+=== RUN   TestJ3WorkerMeasurements
+    concurrency_test.go:221: trial=1 workers=1 cache=cold elapsed=346.7599ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=1 workers=1 cache=warm elapsed=156.9137ms peak=1 model=6 news=0
+    concurrency_test.go:221: trial=2 workers=1 cache=cold elapsed=331.9759ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=2 workers=1 cache=warm elapsed=157.1611ms peak=1 model=6 news=0
+    concurrency_test.go:221: trial=3 workers=1 cache=cold elapsed=335.6272ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=3 workers=1 cache=warm elapsed=160.319ms peak=1 model=6 news=0
+    concurrency_test.go:221: trial=4 workers=1 cache=cold elapsed=337.8512ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=4 workers=1 cache=warm elapsed=159.4089ms peak=1 model=6 news=0
+    concurrency_test.go:221: trial=5 workers=1 cache=cold elapsed=333.1079ms peak=1 model=6 news=6
+    concurrency_test.go:221: trial=5 workers=1 cache=warm elapsed=158.9339ms peak=1 model=6 news=0
+    concurrency_test.go:227: workers=1 cold-median=335.6272ms cold-req/s=17.88 warm-median=158.9339ms warm-req/s=37.75
+    concurrency_test.go:221: trial=1 workers=2 cache=cold elapsed=168.8212ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=1 workers=2 cache=warm elapsed=79.4646ms peak=2 model=6 news=0
+    concurrency_test.go:221: trial=2 workers=2 cache=cold elapsed=172.2542ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=2 workers=2 cache=warm elapsed=80.1102ms peak=2 model=6 news=0
+    concurrency_test.go:221: trial=3 workers=2 cache=cold elapsed=171.3142ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=3 workers=2 cache=warm elapsed=78.8958ms peak=2 model=6 news=0
+    concurrency_test.go:221: trial=4 workers=2 cache=cold elapsed=176.0324ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=4 workers=2 cache=warm elapsed=79.2034ms peak=2 model=6 news=0
+    concurrency_test.go:221: trial=5 workers=2 cache=cold elapsed=167.7572ms peak=2 model=6 news=6
+    concurrency_test.go:221: trial=5 workers=2 cache=warm elapsed=76.8969ms peak=2 model=6 news=0
+    concurrency_test.go:227: workers=2 cold-median=171.3142ms cold-req/s=35.02 warm-median=79.2034ms warm-req/s=75.75
+    concurrency_test.go:221: trial=1 workers=4 cache=cold elapsed=113.5319ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=1 workers=4 cache=warm elapsed=51.0496ms peak=4 model=6 news=0
+    concurrency_test.go:221: trial=2 workers=4 cache=cold elapsed=112.9276ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=2 workers=4 cache=warm elapsed=51.4552ms peak=4 model=6 news=0
+    concurrency_test.go:221: trial=3 workers=4 cache=cold elapsed=111.738ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=3 workers=4 cache=warm elapsed=52.178ms peak=4 model=6 news=0
+    concurrency_test.go:221: trial=4 workers=4 cache=cold elapsed=108.5822ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=4 workers=4 cache=warm elapsed=51.4323ms peak=4 model=6 news=0
+    concurrency_test.go:221: trial=5 workers=4 cache=cold elapsed=113.912ms peak=4 model=6 news=6
+    concurrency_test.go:221: trial=5 workers=4 cache=warm elapsed=54.2453ms peak=4 model=6 news=0
+    concurrency_test.go:227: workers=4 cold-median=112.9276ms cold-req/s=53.13 warm-median=51.4552ms warm-req/s=116.61
+--- PASS: TestJ3WorkerMeasurements (4.73s)
+=== RUN   TestJ3LiveModelWithFixtureNews
+    live_model_test.go:16: set PROJECT3_LIVE_MODEL_TEST=1 with llama.cpp running
+--- SKIP: TestJ3LiveModelWithFixtureNews (0.00s)
+=== RUN   TestSearchPaginationAndDuplicateFiltering
+--- PASS: TestSearchPaginationAndDuplicateFiltering (0.00s)
+=== RUN   TestSearchDoesNotTreatLaterPageFailureAsSuccess
+--- PASS: TestSearchDoesNotTreatLaterPageFailureAsSuccess (0.00s)
+=== RUN   TestSearchRejectsMalformedResponse
+--- PASS: TestSearchRejectsMalformedResponse (0.00s)
+=== RUN   TestBuildSearchPlanFromModel
+--- PASS: TestBuildSearchPlanFromModel (0.00s)
+=== RUN   TestPlanValidatesUTCWindowAndModelFields
+--- PASS: TestPlanValidatesUTCWindowAndModelFields (0.00s)
+=== RUN   TestCalendarDaysAcrossMonthBoundary
+--- PASS: TestCalendarDaysAcrossMonthBoundary (0.00s)
+=== RUN   TestRejectInvalidInputs
+--- PASS: TestRejectInvalidInputs (0.00s)
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse/ordinary_cold
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse/favorites_expands_pool
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse/favorites_warm
+=== RUN   TestQuestionSearchCoversFavoritesAndCacheReuse/ordinary_warm
+--- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse (0.03s)
+    --- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse/ordinary_cold (0.01s)
+    --- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse/favorites_expands_pool (0.01s)
+    --- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse/favorites_warm (0.00s)
+    --- PASS: TestQuestionSearchCoversFavoritesAndCacheReuse/ordinary_warm (0.00s)
+=== RUN   TestReadBatchRejectsInvalidInput
+--- PASS: TestReadBatchRejectsInvalidInput (0.00s)
+=== RUN   TestBatchDryRunAndModeValidation
+--- PASS: TestBatchDryRunAndModeValidation (0.00s)
+=== RUN   TestBatchRunsDifferentTopicsConcurrently
+--- PASS: TestBatchRunsDifferentTopicsConcurrently (0.10s)
+=== RUN   TestBatchReturnsEveryRequestAndSharesCache
+--- PASS: TestBatchReturnsEveryRequestAndSharesCache (0.07s)
+=== RUN   TestBatchFailureDoesNotDiscardOtherResponses
+--- PASS: TestBatchFailureDoesNotDiscardOtherResponses (0.00s)
+=== RUN   TestBatchDrainsWorkersOnOutputError
+--- PASS: TestBatchDrainsWorkersOnOutputError (0.00s)
+PASS
+ok  	cloudProject01	7.472s
+?   	cloudProject01/ci/commitstatus	[no test files]
+?   	cloudProject01/cmd/fixture	[no test files]
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] script
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %PROJECT3_STATUS_TOKEN%
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+GitHub accepted Jenkins status "success".
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

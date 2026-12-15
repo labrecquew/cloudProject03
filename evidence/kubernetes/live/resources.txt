@@ -1,0 +1,11 @@
+NAME                  STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES              SELECTOR
+job.batch/news-cold   Complete   1/1           6s         11s   news         cloudproject03:j4   batch.kubernetes.io/controller-uid=0afbd759-9976-4062-9594-696f4f7e5e93
+job.batch/news-warm   Complete   1/1           5s         5s    news         cloudproject03:j4   batch.kubernetes.io/controller-uid=4bbd6dc9-f5b0-472c-9cc7-bb615da30b95
+
+NAME                         READY   STATUS      RESTARTS   AGE   IP          NODE             NOMINATED NODE   READINESS GATES
+pod/model-77b96c5444-gvvb5   1/1     Running     0          15s   10.1.0.9    docker-desktop   <none>           <none>
+pod/news-cold-4smq8          0/1     Completed   0          11s   10.1.0.10   docker-desktop   <none>           <none>
+pod/news-warm-pcn7c          0/1     Completed   0          5s    10.1.0.11   docker-desktop   <none>           <none>
+
+NAME                               STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/news-cache   Bound    pvc-42839104-6d61-4187-b416-3a5bad035216   128Mi      RWO            hostpath       <unset>                 36s   Filesystem

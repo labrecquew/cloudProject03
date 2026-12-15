@@ -1,0 +1,25 @@
+
+Request: live-1 | User: alice
+Topic: robotics
+Days: 7 | Maximum articles: 2
+UTC range: 2026-12-09T00:00:00Z to 2026-12-15T14:44:05Z
+Intent: favorites
+Returned: 2 | Source: API | API calls: 1 | Elapsed: 3.275s
+Snapshot through: 2026-12-15T14:44:05Z
+
+1. πÇÉµé▓σá▒πÇæπéñπâ╝πâ¡πâ│πâ₧πé╣πé»πÇîτ▒│σ¢╜πü»1000∩╝àτá┤τöúπüÖπéïπÇüσç║τöƒτÄçπüîΣ╜ÄπüÅΘ½ÿΘ╜óΦÇàπü«Σ┐¥ΘÜ£Φ▓╗πüºτñ╛Σ╝Üσ┤⌐σúèπÇì
+   Source: Itsoku.org | Published: 2026-12-14T14:40:11Z
+   https://itsoku.org/archives/63664791.html
+   1:πüèµû¡πéè Γÿà 2026/12/14(µ£ê) 20:14:28.98 ID:t1Fq1M2R9
+ Elon Musk warns of US ΓÇÿsocietal collapseΓÇÖ after saying America will ΓÇÿ1,000% go bankruptΓÇÖ ΓÇö hereΓÇÖs his only solution left πéñπâ╝πâ¡πâ│πâ╗πâ₧πé╣πé»µ░ÅπÇüπéóπâíπâ¬πé½πü»πÇî1000∩╝àτá┤τöúπüÖπéïπÇìπü¿τÖ║Φ¿Çσ╛îπÇüτ▒│σ¢╜πü«πÇîτñ╛Σ╝Üσ┤⌐...
+
+2. Elon Musk promised Tesla shareholders an AWS. He built it at SpaceX instead
+   Source: Electrek | Published: 2026-12-14T14:28:52Z
+   https://electrek.co/2026/12/14/elon-musk-tesla-aws-dojo-compute-spacex/
+   For five years, Elon Musk told Tesla shareholders that the automakerΓÇÖs Dojo supercomputer could become an Amazon Web Services-style business, renting compute to other companies. Tesla never launched it, and it shut Dojo down in August 2025.
+
+
+
+Musk does run aΓÇª
+
+Batch complete: requests=1 successful=1 failed=0 API calls=1 workers=1 elapsed=3.275s
