@@ -88,18 +88,15 @@ func runWithInput(args []string, in io.Reader, out, errOut io.Writer) error {
 			return err
 		}
 		defer cache.Close()
+		client, err := configuredNewsClient(os.Getenv("NEWS_FIXTURE_URL"))
+		if err != nil {
+			return err
+		}
 		service := questionService{
 			model: planner,
 			news: &SearchService{
-				Cache: cache,
-				Client: NewsClient{
-					Endpoint: "https://newsapi.org/v2/everything",
-					APIKey:   strings.TrimSpace(os.Getenv("NEWS_API_KEY")),
-					HTTP: &http.Client{
-						Timeout:       15 * time.Second,
-						CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-					},
-				},
+				Cache:  cache,
+				Client: client,
 			},
 			now: now,
 		}
@@ -158,4 +155,27 @@ func writeResult(out io.Writer, result SearchResult, elapsed time.Duration) erro
 	}
 	_, err := out.Write(block.Bytes())
 	return err
+}
+
+func configuredNewsClient(fixtureURL string) (NewsClient, error) {
+	if fixtureURL != "" {
+		local, err := newModelPlanner(fixtureURL, "")
+		if err != nil {
+			return NewsClient{}, fmt.Errorf("invalid NEWS_FIXTURE_URL: %w", err)
+		}
+		local.client.Timeout = 15 * time.Second
+		return NewsClient{
+			Endpoint: strings.TrimSuffix(local.endpoint, "/v1/chat/completions") + "/v2/everything",
+			APIKey:   "fixture",
+			HTTP:     local.client,
+		}, nil
+	}
+	return NewsClient{
+		Endpoint: "https://newsapi.org/v2/everything",
+		APIKey:   strings.TrimSpace(os.Getenv("NEWS_API_KEY")),
+		HTTP: &http.Client{
+			Timeout:       15 * time.Second,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
+	}, nil
 }

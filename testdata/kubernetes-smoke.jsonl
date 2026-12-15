@@ -1,0 +1,6 @@
+{"id":"fixture-1","user":"alice","prompt":"What are your two favorite robotics stories from the last 7 days?"}
+{"id":"fixture-2","user":"bob","prompt":"Give me two offshore wind articles from the last 7 days."}
+{"id":"fixture-3","user":"carol","prompt":"Give me two space exploration articles from the last 7 days."}
+{"id":"fixture-4","user":"dan","prompt":"Give me two solar energy articles from the last 7 days."}
+{"id":"fixture-5","user":"eve","prompt":"Give me two battery storage articles from the last 7 days."}
+{"id":"fixture-6","user":"frank","prompt":"Give me two rail transport articles from the last 7 days."}

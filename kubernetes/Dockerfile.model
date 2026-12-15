@@ -1,0 +1,3 @@
+ARG LLAMA_IMAGE=ghcr.io/ggml-org/llama.cpp:server
+FROM ${LLAMA_IMAGE}
+COPY --from=model_weights /qwen2.5-0.5b-instruct-q4_k_m.gguf /models/model.gguf

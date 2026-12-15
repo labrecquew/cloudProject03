@@ -18,4 +18,4 @@ On December 14, 2026, llama.cpp 1.1.1-dev (build 13145, commit efa8709c5) ran Qw
 
 The live tests exposed a topic-only plan with a zero-day result, an explicit favorites request classified as a regular search, and an oversized ranking. The final run passed after bounding numeric fields in the model schema, preserving explicit favorite wording, and constraining the ranking length and ID range.
 
-Public NewsAPI verification requires a configured key. The native Windows race-detector attempt stopped before running tests because gcc was unavailable. Docker Desktop's Linux engine was inaccessible from the local automation session.
+See [J3 Jenkins and live NewsAPI verification](J3-build-and-live.md) for the follow-up run with public NewsAPI. The native Windows race-detector attempt stopped before running tests because gcc was unavailable. Docker Desktop's Linux engine was inaccessible from the local automation session.

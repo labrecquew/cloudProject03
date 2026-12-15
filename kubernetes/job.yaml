@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: news-batch
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: news
+          image: cloudproject03:j4
+          imagePullPolicy: Never
+          args: ["-batch", "/input/questions.jsonl", "-workers", "4", "-db", "/data/news.db"]
+          env:
+            - name: MODEL_URL
+              value: http://model:8081
+            - name: NEWS_FIXTURE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: questions
+                  key: fixture-url
+                  optional: true
+            - name: NEWS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: news-credentials
+                  key: NEWS_API_KEY
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: questions
+              mountPath: /input
+              readOnly: true
+            - name: cache
+              mountPath: /data
+      volumes:
+        - name: questions
+          configMap:
+            name: questions
+        - name: cache
+          persistentVolumeClaim:
+            claimName: news-cache
