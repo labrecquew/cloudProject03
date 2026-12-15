@@ -16,7 +16,7 @@ function Invoke-Kube {
     } else {
         & kubectl --context $context @args
     }
-    if ($LASTEXITCODE -ne 0) { throw "kubectl failed with exit code $LASTEXITCODE" }
+    if ($LASTEXITCODE -ne 0) { throw "kubectl $($args -join ' ') failed with exit code $LASTEXITCODE" }
 }
 
 function Invoke-Docker {
@@ -98,7 +98,7 @@ try {
             throw "Unexpected $pass results. Check $evidence"
         }
     }
-    Invoke-Kube -n $namespace get jobs,pods,pvc -o wide | Tee-Object -FilePath (Join-Path $evidence 'resources.txt')
+    Invoke-Kube -n $namespace get 'jobs,pods,pvc' -o wide | Tee-Object -FilePath (Join-Path $evidence 'resources.txt')
     Invoke-Kube -n $namespace get jobs -o 'custom-columns=NAME:.metadata.name,STARTED:.status.startTime,COMPLETED:.status.completionTime,SUCCEEDED:.status.succeeded' | Tee-Object -FilePath (Join-Path $evidence 'job-times.txt')
     Get-FileHash -Algorithm SHA256 (Join-Path $evidence 'cloudproject03-images.tar') |
         Select-Object -ExpandProperty Hash | Set-Content (Join-Path $evidence 'image-archive-sha256.txt')
